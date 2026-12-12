@@ -146,7 +146,24 @@
 
   /* ---------- Prix (null = sur demande) ---------- */
   const hasPrice = v => v !== null && v !== undefined && v !== "" && !isNaN(Number(v));
-  function priceOf(p, variantLabel) {
+  /* contenances (parfums) : p.sizes = [{ml, price, promo}] ; ml et price = nombres > 0, promo optionnel (nombre > 0 et < price).
+     Entrées invalides ignorées, doublons de ml écartés, tri par ml croissant. Aucune contenance valide = comportement historique (prix unique). */
+  const posNum = v => v !== null && v !== undefined && v !== "" && isFinite(Number(v)) && Number(v) > 0;
+  function sizesOf(p) {
+    const seen = {}, out = [];
+    (p && Array.isArray(p.sizes) ? p.sizes : []).forEach(s => {
+      if (!s || !posNum(s.ml) || !posNum(s.price) || seen[Number(s.ml)]) return;
+      seen[Number(s.ml)] = 1;
+      out.push({ ml: Number(s.ml), price: Number(s.price), promo: posNum(s.promo) && Number(s.promo) < Number(s.price) ? Number(s.promo) : null });
+    });
+    return out.sort((x, y) => x.ml - y.ml);
+  }
+  const sizePrice = s => s.promo !== null ? { now: s.promo, old: s.price } : { now: s.price, old: null };
+  const sizePct = s => s.promo !== null ? Math.round((1 - s.promo / s.price) * 100) : 0;
+  function pickSize(p, ml) { const l = sizesOf(p); return l.length ? (l.find(s => s.ml === Number(ml)) || l[0]) : null; }
+  function priceOf(p, variantLabel, ml) {
+    const sz = pickSize(p, ml);
+    if (sz) return sizePrice(sz);
     const v = (p.variantes || []).find(x => x.label === variantLabel);
     const base = v && hasPrice(v.prix) ? Number(v.prix) : (hasPrice(p.prix) ? Number(p.prix) : null);
     if (base === null) return { now: null, old: null };
@@ -156,10 +173,17 @@
   }
   /* plus petit prix connu (null si aucun) */
   function minPrice(p) {
+    const sl = sizesOf(p);
+    if (sl.length) return Math.min(...sl.map(s => sizePrice(s).now));
     const all = [priceOf(p).now, ...(p.variantes || []).map(v => priceOf(p, v.label).now)].filter(x => x !== null);
     return all.length ? Math.min(...all) : null;
   }
-  const pct = p => (hasPrice(p.prix_promo) && hasPrice(p.prix) && p.prix > p.prix_promo) ? Math.round((1 - p.prix_promo / p.prix) * 100) : 0;
+  /* % de remise : avec contenances, celle de la contenance donnée (ou la meilleure si ml absent) */
+  const pct = (p, ml) => {
+    const sl = sizesOf(p);
+    if (sl.length) return ml === undefined ? Math.max(...sl.map(sizePct)) : sizePct(pickSize(p, ml));
+    return (hasPrice(p.prix_promo) && hasPrice(p.prix) && p.prix > p.prix_promo) ? Math.round((1 - p.prix_promo / p.prix) * 100) : 0;
+  };
   /* format marocain : 1 250 DH (fr/ar, espace insécable, virgule) ; 1,250 DH (en) */
   function fmt(n, lang, cur) {
     if (!hasPrice(n)) return "";
@@ -172,7 +196,7 @@
   const api = {
     mode: live ? "live" : "local",
     LANGS, I18N, TEXT_KEYS, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_PRODUCTS: P, DEFAULT_FAQ,
-    safeLink, iconSVG, priceOf, minPrice, pct, fmt, hasPrice, uid, resizeImage, detectLang, isRtl, tr, clone,
+    safeLink, iconSVG, priceOf, minPrice, pct, sizesOf, posNum, fmt, hasPrice, uid, resizeImage, detectLang, isRtl, tr, clone,
     placeholder(p, cats, withBg) { const c = (cats || DEFAULT_CATEGORIES).find(x => x.id === p.categorie); return svgURI(iconSVG((c && c.icone) || "box", p.couleur1, p.couleur2, withBg)); },
     photoOf(p, cats, i) { return (p.photos && p.photos[i || 0]) || api.placeholder(p, cats, false); },
     /* texte modifiable : surcharge vendeur (dans la langue) > texte d'origine de la langue > français */

@@ -5,6 +5,8 @@
 -- dans l'espace vendeur ne demande aucune modification de la base.
 -- Ex. : le champ "visible" (booléen, dans data des produits ; absent = visible)
 -- masque un article de la boutique. Aucune migration nécessaire.
+-- Idem pour "sizes" (contenances des parfums) : tableau JSON [{"ml":50,"price":120,"promo":null}, ...]
+-- dans data des produits ; absent ou vide = prix unique. Aucune colonne ni migration à ajouter.
 -- =========================================================
 
 -- Réglages du site (une seule ligne, id = 1) : textes, liens, WhatsApp, devise, FAQ, images...

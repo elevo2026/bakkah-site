@@ -54,9 +54,8 @@ window.BK_I18N = {
    "total": "Total",
    "items": "article(s)",
    "name": "Nom (facultatif)",
-   "address": "Adresse (facultatif)",
-   "city": "Ville (facultatif)",
-   "optionalNote": "Ces informations sont facultatives : vous pourrez les préciser directement sur WhatsApp.",
+   "address": "Adresse",
+   "city": "Ville",
    "priceOnRequest": "Prix sur demande",
    "totalToConfirm": "à confirmer sur WhatsApp",
    "paymentNote": "Paiement à la livraison selon disponibilité, à confirmer lors de l'échange WhatsApp.",
@@ -188,7 +187,9 @@ window.BK_I18N = {
    "choose": "Choisir",
    "noitem": "Aucun article dans cette catégorie.",
    "soon": "Nouveautés bientôt disponibles.",
-   "variant": "Version"
+   "variant": "Version",
+   "chooseSize": "Choisir la contenance",
+   "sizeUnit": "Contenance"
   },
   "signatureScents": {
    "title": "Senteurs disponibles"
@@ -390,9 +391,8 @@ window.BK_I18N = {
    "total": "Total",
    "items": "item(s)",
    "name": "Name (optional)",
-   "address": "Address (optional)",
-   "city": "City (optional)",
-   "optionalNote": "These details are optional: you can share them directly on WhatsApp.",
+   "address": "Address",
+   "city": "City",
    "priceOnRequest": "Price on request",
    "totalToConfirm": "to be confirmed on WhatsApp",
    "paymentNote": "Cash on delivery where available, to be confirmed during the WhatsApp conversation.",
@@ -524,7 +524,9 @@ window.BK_I18N = {
    "choose": "Choose",
    "noitem": "No item in this category.",
    "soon": "New arrivals coming soon.",
-   "variant": "Version"
+   "variant": "Version",
+   "chooseSize": "Choose a size",
+   "sizeUnit": "Size"
   },
   "signatureScents": {
    "title": "Available scents"
@@ -726,9 +728,8 @@ window.BK_I18N = {
    "total": "المجموع",
    "items": "منتجات",
    "name": "الاسم (اختياري)",
-   "address": "العنوان (اختياري)",
-   "city": "المدينة (اختياري)",
-   "optionalNote": "هذه المعلومات اختيارية، ويمكنك تقديمها مباشرة عبر واتساب.",
+   "address": "العنوان",
+   "city": "المدينة",
    "priceOnRequest": "السعر عند الاستفسار",
    "totalToConfirm": "سيتم تأكيده عبر واتساب",
    "paymentNote": "الدفع عند الاستلام حسب التوفر، ويتم تأكيده خلال المحادثة عبر واتساب.",
@@ -860,7 +861,9 @@ window.BK_I18N = {
    "choose": "اختر",
    "noitem": "لا توجد منتجات في هذا القسم.",
    "soon": "المنتجات الجديدة قريبا.",
-   "variant": "النسخة"
+   "variant": "النسخة",
+   "chooseSize": "اختر السعة",
+   "sizeUnit": "السعة"
   },
   "signatureScents": {
    "title": "الروائح المتوفرة"

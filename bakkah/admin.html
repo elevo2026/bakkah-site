@@ -77,7 +77,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}.tbl input{min-height:36px;padding:6px 8px}
 details.tgrp{margin-top:8px}details.tgrp>summary{list-style:revert}.fgroup{margin-top:18px;font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px}
 label.lc{margin:0;font-size:14px;color:var(--ink)}
-.tblw{overflow-x:auto}
+.tblw{overflow-x:auto}.tbl input.wp{width:100px}.tbl input.wc{width:80px}
+@media(max-width:640px){.tbl td,.tbl th{padding:8px 3px}.tbl input.wp{width:72px}.tbl input.wc{width:56px}.tbl input{padding:6px 4px}}
+.szrow{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:10px;align-items:end;margin-bottom:6px}
+.szrow .ib{width:44px;height:44px;font-size:20px}
+@media(max-width:640px){.szrow{grid-template-columns:1fr 1fr 44px}.szrow>div:nth-child(3){grid-column:1/3;grid-row:2}.szrow .ib{grid-column:3;grid-row:1}}
 code{unicode-bidi:isolate;direction:ltr;display:inline-block}
 input[type=url],input[type=email],input[type=number],input[type=password]{direction:ltr;text-align:start}
 [dir=rtl] input[type=url],[dir=rtl] input[type=email],[dir=rtl] input[type=number],[dir=rtl] input[type=password]{text-align:right}
@@ -98,11 +102,11 @@ input[type=url],input[type=email],input[type=number],input[type=password]{direct
     <img src="assets/img/logo.jpg" alt="BAKKAH">
     <h1 class="serif" style="font-size:28px" data-tx="title"></h1>
     <p class="hint" id="loginHint"></p>
-    <form id="loginForm">
+    <form id="loginForm" action="javascript:void 0" method="post" novalidate>
       <div id="emailRow" hidden><label for="lEmail" data-tx="email"></label><input id="lEmail" type="email" autocomplete="username"></div>
       <label for="lPw" id="lPwLabel" data-tx="pw"></label><input id="lPw" type="password" autocomplete="current-password">
       <div id="pw2Row" hidden><label for="lPw2" data-tx="pw2"></label><input id="lPw2" type="password" autocomplete="new-password"></div>
-      <p id="lErr" class="hint" style="color:var(--danger);margin-top:8px"></p>
+      <p id="lErr" role="alert" class="hint" style="color:var(--danger);margin-top:8px"></p>
       <button class="btn btn-gold" style="width:100%;margin-top:8px" id="lBtn"></button>
     </form>
   </div>
@@ -151,6 +155,7 @@ fr:{
  demoLbl:"Article d'exemple (badge « Exemple »)", badge:"Étiquette (ex. Nouveau)", price:"Prix", priceEmpty:"vide = « Prix sur demande »", promo:"Prix promo (vide = pas de promo)", pct:"ou % de réduction", pctPh:"ex. 20",
  vlab:"Type de variante (Taille, Senteur…)", stock:"Stock (vide = illimité)",
  vars:"Variantes : une par ligne au format <code>français | anglais | arabe | prix</code> (anglais, arabe et prix facultatifs ; ex. <code>100 ml | 100 ml | 100 مل | 129</code>)",
+ sizesH:"Contenances (ml)", sizesHint:"Pour un parfum en plusieurs formats : ajoutez une ligne par contenance avec son prix (et, en option, son prix promo). Le client choisira sa contenance sur le site. Aucune ligne = prix unique ci-dessus, sans sélecteur.", sizeMl:"Contenance (ml)", sizePrice:"Prix", sizePromo:"Prix promo (option)", addSize:"+ Ajouter une contenance", rmSize:"Retirer cette contenance", sizeBad:"Contenance {n} : la contenance (ml) et le prix doivent être des nombres positifs.", sizePromoBad:"Contenance {n} : le prix promo doit être un nombre positif inférieur au prix.", sizeDup:"Deux contenances identiques ({ml} ml) : gardez une seule ligne.", sizesFrom:"dès", sizesCount:"{n} contenance(s)", bootErr:"Erreur inattendue. Rechargez la page.",
  desc:"Description", photos:"Photos (la 1re est la principale ; sans photo, un visuel or & noir est affiché)", addPh:"+ Ajouter des photos", urlPh:"ou coller l'adresse d'une image", add:"Ajouter",
  carGrp:"Carrousel 3D et couleurs", featLbl:"Mettre ce parfum en vedette dans le carrousel 3D (6 recommandés)", c1:"Couleur primaire", c2:"Couleur secondaire",
  notesGrp:"Notes olfactives", nconf:"Notes à confirmer (affiche « Notes à confirmer » au lieu des notes)", nTete:"Notes de tête", nCoeur:"Notes de cœur", nFond:"Notes de fond",
@@ -164,7 +169,7 @@ fr:{
  addCat:"+ Ajouter une catégorie", saveCats:"Enregistrer les catégories", catMoveFirst:"Déplacez d'abord les articles de cette catégorie.", catDel:"Supprimer la catégorie ?", catSaved:"Catégories enregistrées",
  newCatName:"Nouvelle catégorie",
  prH:"Promos", prHint:"Saisissez un prix promo ou un pourcentage : le prix barré et le badge -% apparaissent sur le site et dans la catégorie « Promos ». Videz le champ pour retirer la promo.",
- thArt:"Article", thPrice:"Prix", thPromo:"Prix promo", saveP:"Enregistrer les promos", promoErr:"Un prix promo doit être inférieur au prix.", promoSaved:"Promos enregistrées",
+ thArt:"Article", mlFmt:"{n} ml", thPrice:"Prix", thPromo:"Prix promo", saveP:"Enregistrer les promos", promoErr:"Un prix promo doit être inférieur au prix.", promoSaved:"Promos enregistrées",
  vH:"Parfums vedettes du carrousel 3D", vHint:"{n} vedette(s) (6 recommandés ; maximum 8 affichés). Chaque flacon 3D prend les couleurs choisies ici ; le texte « profil olfactif » vient des notes.",
  prim:"Primaire", sec:"Secondaire", head:"Tête", heart:"Cœur", base:"Fond", addV:"Ajouter un article en vedette…", vErr:"Gardez au moins un parfum en vedette visible sur le site.", vSaved:"Vedettes enregistrées",
  tH:"Textes du site (AR / EN / FR)", tHint:"Tous les textes du site sont modifiables, dans les 3 langues. Chaque champ affiche le texte actuel. Videz un champ pour revenir au texte d'origine de cette langue. L'arabe s'affiche de droite à gauche. Les groupes se déplient en cliquant sur leur titre.",
@@ -195,6 +200,7 @@ en:{
  demoLbl:"Example product (« Example » badge)", badge:"Label (e.g. New)", price:"Price", priceEmpty:"empty = « Price on request »", promo:"Promo price (empty = no promo)", pct:"or % discount", pctPh:"e.g. 20",
  vlab:"Variant type (Size, Scent…)", stock:"Stock (empty = unlimited)",
  vars:"Variants: one per line in the format <code>French | English | Arabic | price</code> (English, Arabic and price are optional; e.g. <code>100 ml | 100 ml | 100 مل | 129</code>)",
+ sizesH:"Sizes (ml)", sizesHint:"For a perfume sold in several sizes: add one line per size with its price (and, optionally, its promo price). The customer will pick a size on the site. No line = the single price above, with no selector.", sizeMl:"Size (ml)", sizePrice:"Price", sizePromo:"Promo price (optional)", addSize:"+ Add a size", rmSize:"Remove this size", sizeBad:"Size {n}: the size (ml) and the price must be positive numbers.", sizePromoBad:"Size {n}: the promo price must be a positive number lower than the price.", sizeDup:"Two identical sizes ({ml} ml): keep a single line.", sizesFrom:"from", sizesCount:"{n} size(s)", bootErr:"Unexpected error. Please reload the page.",
  desc:"Description", photos:"Photos (the 1st is the main one; with no photo, a gold & black visual is shown)", addPh:"+ Add photos", urlPh:"or paste an image address", add:"Add",
  carGrp:"3D carousel and colors", featLbl:"Feature this perfume in the 3D carousel (6 recommended)", c1:"Primary color", c2:"Secondary color",
  notesGrp:"Fragrance notes", nconf:"Notes to be confirmed (shows « Notes to be confirmed » instead of the notes)", nTete:"Top notes", nCoeur:"Heart notes", nFond:"Base notes",
@@ -208,7 +214,7 @@ en:{
  addCat:"+ Add a category", saveCats:"Save categories", catMoveFirst:"First move the products out of this category.", catDel:"Delete the category?", catSaved:"Categories saved",
  newCatName:"New category",
  prH:"Promotions", prHint:"Enter a promo price or a percentage: the crossed-out price and the -% badge appear on the site and in the « Promotions » category. Empty the field to remove the promo.",
- thArt:"Product", thPrice:"Price", thPromo:"Promo price", saveP:"Save promotions", promoErr:"A promo price must be lower than the price.", promoSaved:"Promotions saved",
+ thArt:"Product", mlFmt:"{n} ml", thPrice:"Price", thPromo:"Promo price", saveP:"Save promotions", promoErr:"A promo price must be lower than the price.", promoSaved:"Promotions saved",
  vH:"Featured perfumes of the 3D carousel", vHint:"{n} featured (6 recommended; maximum 8 displayed). Each 3D bottle takes the colors chosen here; the « fragrance profile » text comes from the notes.",
  prim:"Primary", sec:"Secondary", head:"Top", heart:"Heart", base:"Base", addV:"Add a featured product…", vErr:"Keep at least one featured perfume that is visible on the site.", vSaved:"Featured perfumes saved",
  tH:"Site texts (AR / EN / FR)", tHint:"All site texts can be edited, in the 3 languages. Each field shows the current text. Empty a field to go back to the original text of that language. Arabic is displayed right-to-left. Groups expand when you click their title.",
@@ -239,6 +245,7 @@ ar:{
  demoLbl:"منتج تجريبي (شارة «مثال»)", badge:"ملصق (مثال: جديد)", price:"السعر", priceEmpty:"فارغ = «السعر عند الطلب»", promo:"سعر العرض (فارغ = بدون عرض)", pct:"أو نسبة التخفيض %", pctPh:"مثال: 20",
  vlab:"نوع الخيار (الحجم، العطر…)", stock:"المخزون (فارغ = غير محدود)",
  vars:"الخيارات: واحد في كل سطر بالصيغة <code>الفرنسية | الإنجليزية | العربية | السعر</code> (الإنجليزية والعربية والسعر اختيارية؛ مثال: <code>100 ml | 100 ml | 100 مل | 129</code>)",
+ sizesH:"السعات (مل)", sizesHint:"لعطر يُباع بعدة أحجام: أضف سطرا لكل سعة مع سعرها (واختياريا سعر العرض). سيختار الزبون السعة في الموقع. بدون أي سطر = السعر الوحيد أعلاه، بدون قائمة اختيار.", sizeMl:"السعة (مل)", sizePrice:"السعر", sizePromo:"سعر العرض (اختياري)", addSize:"+ إضافة سعة", rmSize:"إزالة هذه السعة", sizeBad:"السعة {n}: يجب أن تكون السعة (مل) والسعر أرقاما موجبة.", sizePromoBad:"السعة {n}: يجب أن يكون سعر العرض رقما موجبا أقل من السعر.", sizeDup:"سعتان متطابقتان ({ml} مل): احتفظ بسطر واحد.", sizesFrom:"ابتداءً من", sizesCount:"{n} سعة", bootErr:"خطأ غير متوقع. أعد تحميل الصفحة.",
  desc:"الوصف", photos:"الصور (الأولى هي الرئيسية؛ بدون صورة تظهر صورة ذهبية وسوداء)", addPh:"+ إضافة صور", urlPh:"أو الصق عنوان صورة", add:"إضافة",
  carGrp:"العرض الدوّار ثلاثي الأبعاد والألوان", featLbl:"إبراز هذا العطر في العرض الدوّار ثلاثي الأبعاد (يُنصح بـ 6)", c1:"اللون الأساسي", c2:"اللون الثانوي",
  notesGrp:"النفحات العطرية", nconf:"النفحات قيد التأكيد (يعرض «النفحات قيد التأكيد» بدل النفحات)", nTete:"النفحات العليا", nCoeur:"نفحات القلب", nFond:"نفحات القاعدة",
@@ -252,7 +259,7 @@ ar:{
  addCat:"+ إضافة فئة", saveCats:"حفظ الفئات", catMoveFirst:"انقل أولا منتجات هذه الفئة إلى فئة أخرى.", catDel:"حذف الفئة؟", catSaved:"تم حفظ الفئات",
  newCatName:"فئة جديدة",
  prH:"العروض", prHint:"أدخل سعر العرض أو نسبة مئوية: يظهر السعر المشطوب وشارة -% في الموقع وفي فئة «العروض». أفرغ الحقل لإلغاء العرض.",
- thArt:"المنتج", thPrice:"السعر", thPromo:"سعر العرض", saveP:"حفظ العروض", promoErr:"يجب أن يكون سعر العرض أقل من السعر.", promoSaved:"تم حفظ العروض",
+ thArt:"المنتج", mlFmt:"{n} مل", thPrice:"السعر", thPromo:"سعر العرض", saveP:"حفظ العروض", promoErr:"يجب أن يكون سعر العرض أقل من السعر.", promoSaved:"تم حفظ العروض",
  vH:"العطور المميزة في العرض الدوّار ثلاثي الأبعاد", vHint:"{n} عطر مميز (يُنصح بـ 6؛ الحد الأقصى المعروض 8). تأخذ كل قارورة ثلاثية الأبعاد الألوان المختارة هنا؛ ونص «الملف العطري» يأتي من النفحات.",
  prim:"الأساسي", sec:"الثانوي", head:"العليا", heart:"القلب", base:"القاعدة", addV:"إضافة منتج مميز…", vErr:"أبقِ عطرا مميزا واحدا على الأقل ظاهرا في الموقع.", vSaved:"تم حفظ العطور المميزة",
  tH:"نصوص الموقع (AR / EN / FR)", tHint:"يمكن تعديل كل نصوص الموقع باللغات الثلاث. يعرض كل حقل النص الحالي. أفرغ الحقل للعودة إلى النص الأصلي لتلك اللغة. تُعرض العربية من اليمين إلى اليسار. تُفتح المجموعات بالنقر على عنوانها.",
@@ -314,21 +321,39 @@ function paintLogin(){
 document.addEventListener("click", e => { const b = e.target.closest(".lsw button"); if (!b) return; LANG = b.dataset.lang; try { localStorage.setItem(LANG_KEY, LANG); } catch(x){} paintStatic(); });
 
 /* ---------- Connexion ---------- */
-async function boot(){
-  $("#demoBar").hidden = D.mode === "live";
-  paintStatic();
-  const s = await D.session();
-  if (s) return start();
-  const lf = $("#loginForm"), live = D.mode === "live", first = !live && !D.hasPassword();
-  loginMode = { live, first };
-  $("#login").hidden = false; $("#emailRow").hidden = !live; $("#pw2Row").hidden = !first;
-  paintLogin();
-  lf.onsubmit = async e => { e.preventDefault(); $("#lErr").textContent = ""; const pw = $("#lPw").value;
+/* erreurs de saisie attendues (mot de passe incorrect/trop court...) : message affiché, pas de console.error ; vraies exceptions seulement journalisées */
+const INPUT_ERR = e => { const m = (e && e.message) || ""; return m === "Mot de passe incorrect." || m === "E-mail ou mot de passe incorrect." || m === t("pwMin") || m === t("pwDiff"); };
+function loginError(err){ if (!INPUT_ERR(err)) console.error("[admin]", err); const el = $("#lErr"); if (el) el.textContent = errMsg(err) || t("bootErr"); }
+/* formulaire de connexion : branché le plus tôt possible (avant tout accès asynchrone), jamais de soumission native */
+function wireLogin(){
+  const lf = $("#loginForm"); if (!lf) return;
+  lf.setAttribute("action", "javascript:void 0"); lf.setAttribute("novalidate", "");
+  lf.onsubmit = async e => {
+    e.preventDefault(); $("#lErr").textContent = "";
     try{
-      if (first){ if (pw.length < 6) throw new Error(t("pwMin")); if (pw !== $("#lPw2").value) throw new Error(t("pwDiff")); await D.setPassword(pw); }
+      if (!loginMode) throw new Error(t("bootErr"));
+      const pw = $("#lPw").value;
+      if (loginMode.first){ if (pw.length < 6) throw new Error(t("pwMin")); if (pw !== $("#lPw2").value) throw new Error(t("pwDiff")); await D.setPassword(pw); }
       else await D.login($("#lEmail").value, pw);
-      $("#login").hidden = true; loginMode = null; start();
-    }catch(err){ $("#lErr").textContent = errMsg(err); } };
+      $("#login").hidden = true; loginMode = null; await start();
+    }catch(err){ loginError(err); }
+  };
+}
+wireLogin();
+async function boot(){
+  try{
+    $("#demoBar").hidden = D.mode === "live";
+    paintStatic();
+    const s = await D.session();
+    if (s) return await start();
+    const live = D.mode === "live", first = !live && !D.hasPassword();
+    loginMode = { live, first };
+    $("#login").hidden = false; $("#emailRow").hidden = !live; $("#pw2Row").hidden = !first;
+    paintLogin();
+  }catch(err){
+    const lg = $("#login"); if (lg) lg.hidden = false;
+    loginError(err);
+  }
 }
 function drawTabs(){ $("#tabs").innerHTML = TABS.map(k => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${t("t_" + k)}</button>`).join(""); }
 async function start(){
@@ -344,7 +369,7 @@ function render(){ ({ articles, categories, promos, vedettes, textes, images, li
 
 /* ---------- Articles ---------- */
 function articles(){
-  const list = PRODS.filter(p => (!filterVis || (filterVis === "hid") === (p.visible === false)) && (!filterCat || (filterCat === "promos" ? p.prix_promo : p.categorie === filterCat)) && (!search || (p.nom + " " + (p.nom_en||"") + " " + (p.nom_ar||"")).toLowerCase().includes(search.toLowerCase())));
+  const list = PRODS.filter(p => (!filterVis || (filterVis === "hid") === (p.visible === false)) && (!filterCat || (filterCat === "promos" ? D.pct(p) > 0 : p.categorie === filterCat)) && (!search || (p.nom + " " + (p.nom_en||"") + " " + (p.nom_ar||"")).toLowerCase().includes(search.toLowerCase())));
   $("#view").innerHTML = `<div class="row" style="margin-bottom:12px"><input class="grow" type="text" id="q" placeholder="${esc(t("search"))}" value="${esc(search)}">
     <select id="fc" style="width:auto"><option value="">${t("allCats")}</option>${CATS.map(c => `<option value="${esc(c.id)}" ${c.id === filterCat ? "selected" : ""}>${esc(c.nom)}</option>`).join("")}</select>
     <button class="btn btn-gold" id="newP">${t("newP")}</button></div>
@@ -354,7 +379,7 @@ function articles(){
     ${list.map(p => { const pr = D.priceOf(p); const i = PRODS.indexOf(p); const hid = p.visible === false; return `<div class="item ${p.dispo && !hid ? "" : "off"} ${hid ? "hid" : ""}">
       <label class="vis" title="${esc(t("visToggle"))}"><input type="checkbox" data-vis="${esc(p.id)}" ${hid ? "" : "checked"} aria-label="${esc(t("visToggle") + " : " + p.nom)}"></label>
       <img class="thumb" src="${esc(thumb(p))}" alt=""><div><h3>${esc(p.nom)}</h3>
-      <div class="meta">${esc(catName(p.categorie))} · ${money(pr.now)}${pr.old ? ` <s>${money(pr.old)}</s>` : ""}${p.marque ? " · " + esc(p.marque) : ""}</div>
+      <div class="meta">${esc(catName(p.categorie))} · ${D.sizesOf(p).length ? esc(t("sizesFrom")) + " " + money(D.minPrice(p)) + " (" + esc(t("sizesCount", { n: D.sizesOf(p).length })) + ")" : money(pr.now) + (pr.old ? ` <s>${money(pr.old)}</s>` : "")}${p.marque ? " · " + esc(p.marque) : ""}</div>
       <div>${hid ? `<span class="pill hidp">${t("hidden")}</span>` : ""}${p.vedette ? `<span class="pill star">${t("star")}</span>` : ""}${pr.old ? `<span class="pill promo" dir="ltr">-${D.pct(p)}%</span>` : ""}${p.dispo ? "" : `<span class="pill no">${t("unavail")}</span>`}${p.demo ? `<span class="pill">${t("example")}</span>` : ""}</div></div>
       <div class="acts"><button class="ib" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="${t("up")}">↑</button><button class="ib" data-down="${i}" ${i === PRODS.length - 1 ? "disabled" : ""} aria-label="${t("down")}">↓</button>
       <button class="btn btn-line btn-sm" data-edit="${esc(p.id)}">${t("edit")}</button></div></div>`; }).join("") || `<div class="card hint">${t("none")}</div>`}`;
@@ -388,7 +413,7 @@ function articles(){
 }
 function editProduct(p){
   const isNew = !p;
-  const x = p ? JSON.parse(JSON.stringify(p)) : { id: "", nom: "", nom_en: "", nom_ar: "", categorie: CATS.find(c => !c.auto)?.id || "", genre: "", marque: "", contenance: "", concentration: "", prix: null, prix_promo: null, variante_label: "", variante_label_en: "", variante_label_ar: "", variantes: [], badge: "", badge_en: "", badge_ar: "", demo: false, vedette: false, vedette_ordre: 99, couleur1: "#4a3a1a", couleur2: "#e6c066", notes: { tete: "", coeur: "", fond: "" }, notes_en: { tete: "", coeur: "", fond: "" }, notes_ar: { tete: "", coeur: "", fond: "" }, notes_a_confirmer: false, description: "", description_en: "", description_ar: "", photos: [], dispo: true, visible: true, stock: null };
+  const x = p ? JSON.parse(JSON.stringify(p)) : { id: "", nom: "", nom_en: "", nom_ar: "", categorie: CATS.find(c => !c.auto)?.id || "", genre: "", marque: "", contenance: "", concentration: "", prix: null, prix_promo: null, sizes: [], variante_label: "", variante_label_en: "", variante_label_ar: "", variantes: [], badge: "", badge_en: "", badge_ar: "", demo: false, vedette: false, vedette_ordre: 99, couleur1: "#4a3a1a", couleur2: "#e6c066", notes: { tete: "", coeur: "", fond: "" }, notes_en: { tete: "", coeur: "", fond: "" }, notes_ar: { tete: "", coeur: "", fond: "" }, notes_a_confirmer: false, description: "", description_en: "", description_ar: "", photos: [], dispo: true, visible: true, stock: null };
   ["notes_en", "notes_ar"].forEach(k => x[k] = x[k] || { tete: "", coeur: "", fond: "" });
   const sfx = l => l === "fr" ? "" : "_" + l, dirA = dirOf;
   const pv = x.variantes.map(v => [v.label, v.label_en || "", v.label_ar || "", D.hasPrice(v.prix) ? v.prix : ""].join(" | ")).join("\n");
@@ -407,6 +432,8 @@ function editProduct(p){
   <div><label>${t("pct")}</label><input type="number" min="0" max="95" id="f_pct" placeholder="${esc(t("pctPh"))}"></div></div>
   ${tri(t("vlab"), "f_vl", "variante_label")}
   <div class="g2"><div><label>${t("stock")}</label><input type="number" min="0" id="f_stock" value="${x.stock ?? ""}"></div></div>
+  <div class="fgroup">${t("sizesH")}</div><p class="hint">${t("sizesHint")}</p>
+  <div id="f_sizes"></div><button type="button" class="btn btn-line btn-sm" id="f_addsize">${t("addSize")}</button>
   <label>${t("vars")}</label><textarea id="f_vars" rows="4" dir="ltr">${esc(pv)}</textarea>
   ${tri(t("desc"), "f_desc", "description", true)}
   <label>${t("photos")}</label>
@@ -421,6 +448,25 @@ function editProduct(p){
   ${notesRow("tete", t("nTete"))}${notesRow("coeur", t("nCoeur"))}${notesRow("fond", t("nFond"))}
   <div class="sw" style="margin-top:12px"><input type="checkbox" id="f_dispo" ${x.dispo ? "checked" : ""}><label for="f_dispo" class="lc">${t("dispo")}</label></div>
   <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="btn btn-gold" id="f_save">${t("save")}</button><button class="btn btn-line" id="f_cancel">${t("cancel")}</button></div>${isNew ? "" : `<button class="btn btn-danger btn-sm" id="f_del">${t("del")}</button>`}</div>`;
+  /* contenances : lignes éditables (ml / prix / promo), lues à l'enregistrement */
+  const rows = (x.sizes || []).map(z => ({ ml: z.ml ?? "", price: z.price ?? "", promo: z.promo ?? "" }));
+  const drawSz = () => { $("#f_sizes").innerHTML = rows.map((z, i) => `<div class="szrow"><div><label>${t("sizeMl")}</label><input type="number" inputmode="decimal" step="any" min="0" data-sz="ml" data-i="${i}" value="${esc(z.ml)}"></div><div><label>${t("sizePrice")} (${esc(D.currency(S, "fr"))})</label><input type="number" inputmode="decimal" step="0.01" min="0" data-sz="price" data-i="${i}" value="${esc(z.price)}"></div><div><label>${t("sizePromo")}</label><input type="number" inputmode="decimal" step="0.01" min="0" data-sz="promo" data-i="${i}" value="${esc(z.promo)}"></div><button type="button" class="ib" data-szrm="${i}" aria-label="${esc(t("rmSize"))}">×</button></div>`).join(""); };
+  drawSz();
+  $("#f_sizes").oninput = e => { const el = e.target; if (el.dataset.sz) rows[+el.dataset.i][el.dataset.sz] = el.value; };
+  $("#f_sizes").onclick = e => { const b = e.target.closest("[data-szrm]"); if (b){ rows.splice(+b.dataset.szrm, 1); drawSz(); } };
+  $("#f_addsize").onclick = () => { rows.push({ ml: "", price: "", promo: "" }); drawSz(); const l = $("#f_sizes").querySelectorAll('[data-sz="ml"]'); if (l.length) l[l.length - 1].focus(); };
+  const readSizes = () => {
+    const out = [], seen = {};
+    rows.forEach((z, i) => {
+      const ml = String(z.ml).trim(), pr = String(z.price).trim(), pm = String(z.promo).trim();
+      if (!ml && !pr && !pm) return;
+      if (!D.posNum(ml) || !D.posNum(pr)) throw new Error(t("sizeBad", { n: i + 1 }));
+      if (pm && !(D.posNum(pm) && +pm < +pr)) throw new Error(t("sizePromoBad", { n: i + 1 }));
+      if (seen[+ml]) throw new Error(t("sizeDup", { ml: +ml })); seen[+ml] = 1;
+      out.push({ ml: +ml, price: +pr, promo: pm ? +pm : null });
+    });
+    return out.sort((a, b) => a.ml - b.ml);
+  };
   const drawPh = () => { $("#f_photos").innerHTML = x.photos.map((u, i) => `<div class="ph"><img src="${esc(u)}" alt=""><button data-rm="${i}" aria-label="${t("remove")}">×</button></div>`).join("") || `<span class="meta">${t("noPhoto")}</span>`; };
   drawPh();
   $("#f_photos").onclick = e => { const b = e.target.closest("[data-rm]"); if (b){ x.photos.splice(+b.dataset.rm, 1); drawPh(); } };
@@ -437,8 +483,9 @@ function editProduct(p){
     if (prix !== null && !(prix >= 0)) throw new Error(t("badPrice"));
     const promo = v("f_promo") === "" ? null : +v("f_promo");
     if (promo !== null && (prix === null || promo >= prix)) throw new Error(t("promoBad"));
+    const sizes = readSizes();
     if (!x.id) x.id = (nom.toLowerCase().normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "article") + "-" + Math.random().toString(36).slice(2, 6);
-    const o = { categorie: v("f_cat"), genre: v("f_genre"), marque: v("f_marque"), contenance: v("f_cont"), concentration: v("f_conc"), demo: $("#f_demo").checked, prix, prix_promo: promo,
+    const o = { categorie: v("f_cat"), genre: v("f_genre"), marque: v("f_marque"), contenance: v("f_cont"), concentration: v("f_conc"), demo: $("#f_demo").checked, prix, prix_promo: promo, sizes,
       stock: v("f_stock") === "" ? null : +v("f_stock"),
       variantes: v("f_vars") ? $("#f_vars").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [a, b, c, d] = l.split("|").map(t => t.trim()); const ov = (x.variantes || []).find(y => y.label === a) || {}; return { ...(ov.notes ? { notes: ov.notes, notes_en: ov.notes_en, notes_ar: ov.notes_ar } : {}), label: a, label_en: b || "", label_ar: c || "", prix: d ? +d : null }; }) : [],
       vedette: $("#f_vedette").checked, couleur1: $("#f_c1").value, couleur2: $("#f_c2").value, notes_a_confirmer: $("#f_nconf").checked, dispo: $("#f_dispo").checked, visible: $("#f_visible").checked };
@@ -472,14 +519,30 @@ function categories(){
 
 /* ---------- Promos ---------- */
 function promos(){
+  const pctOf = (pr, pm) => D.posNum(pm) && Number(pm) < Number(pr) ? Math.round((1 - pm / pr) * 100) : 0;
+  const badge = p => p.visible === false ? ` <span class="pill hidp">${t("hidden")}</span>` : "";
+  const rowsH = PRODS.map((p, i) => {
+    const sl = D.sizesOf(p);
+    if (sl.length) return sl.map(z => `<tr class="szr"><td>${esc(p.nom)} <span class="pill" dir="auto">${esc(t("mlFmt", { n: z.ml }))}</span>${badge(p)}</td><td>${esc(z.price)}</td>
+  <td><input type="number" inputmode="decimal" step="0.01" min="0" class="wp" data-sp="${i}" data-ml="${esc(z.ml)}" aria-label="${esc(t("thPromo") + " " + t("mlFmt", { n: z.ml }))}" value="${z.promo ?? ""}"></td><td><input type="number" inputmode="decimal" class="wc" data-sc="${i}" data-ml="${esc(z.ml)}" aria-label="%" value="${pctOf(z.price, z.promo) || ""}" placeholder="%"></td></tr>`).join("");
+    return `<tr><td>${esc(p.nom)}${badge(p)}</td><td>${D.hasPrice(p.prix) ? esc(p.prix) : `<i>${t("onRequestLc")}</i>`}</td>
+  <td><input type="number" step="0.01" class="wp" data-pr="${i}" value="${p.prix_promo ?? ""}" ${D.hasPrice(p.prix) ? "" : "disabled"}></td><td><input type="number" class="wc" data-pc="${i}" value="${D.pct(p) || ""}" placeholder="%"></td></tr>`;
+  }).join("");
   $("#view").innerHTML = `<div class="card"><h2 class="serif">${t("prH")}</h2><p class="hint">${t("prHint")}</p>
-  <div class="tblw"><table class="tbl"><tr><th>${t("thArt")}</th><th>${t("thPrice")}</th><th>${t("thPromo")}</th><th>%</th></tr>${PRODS.map((p, i) => `<tr><td>${esc(p.nom)}${p.visible === false ? ` <span class="pill hidp">${t("hidden")}</span>` : ""}</td><td>${D.hasPrice(p.prix) ? p.prix : `<i>${t("onRequestLc")}</i>`}</td>
-  <td><input type="number" step="0.01" style="width:100px" data-pr="${i}" value="${p.prix_promo ?? ""}" ${D.hasPrice(p.prix) ? "" : "disabled"}></td><td><input type="number" style="width:80px" data-pc="${i}" value="${D.pct(p) || ""}" placeholder="%"></td></tr>`).join("")}</table></div>
+  <div class="tblw"><table class="tbl"><tr><th>${t("thArt")}</th><th>${t("thPrice")}</th><th>${t("thPromo")}</th><th>%</th></tr>${rowsH}</table></div>
   <div class="row" style="margin-top:12px"><button class="btn btn-gold" id="saveP">${t("saveP")}</button></div></div>`;
   const v = $("#view");
-  v.oninput = e => { const el = e.target; if (el.dataset.pr !== undefined){ const p = PRODS[+el.dataset.pr]; p.prix_promo = el.value === "" ? null : +el.value; const c = v.querySelector(`[data-pc="${el.dataset.pr}"]`); c.value = D.pct(p) || ""; }
+  const rawSize = (i, ml) => (PRODS[+i].sizes || []).find(z => Number(z.ml) === Number(ml));
+  const q = (sel, i, ml) => v.querySelector(`[${sel}="${i}"][data-ml="${ml}"]`);
+  v.oninput = e => { const el = e.target;
+    if (el.dataset.sp !== undefined){ const z = rawSize(el.dataset.sp, el.dataset.ml); if (!z) return; z.promo = el.value === "" ? null : +el.value; q("data-sc", el.dataset.sp, el.dataset.ml).value = pctOf(z.price, z.promo) || ""; return; }
+    if (el.dataset.sc !== undefined){ const z = rawSize(el.dataset.sc, el.dataset.ml); if (!z) return; const n = +el.value, r = Math.round(z.price * (1 - n / 100) * 100) / 100; z.promo = n > 0 && r > 0 ? r : null; q("data-sp", el.dataset.sc, el.dataset.ml).value = z.promo ?? ""; return; }
+    if (el.dataset.pr !== undefined){ const p = PRODS[+el.dataset.pr]; p.prix_promo = el.value === "" ? null : +el.value; const c = v.querySelector(`[data-pc="${el.dataset.pr}"]`); c.value = D.pct(p) || ""; }
     if (el.dataset.pc !== undefined){ const p = PRODS[+el.dataset.pc]; const n = +el.value; p.prix_promo = n > 0 && D.hasPrice(p.prix) ? Math.round(p.prix * (1 - n / 100) * 100) / 100 : null; v.querySelector(`[data-pr="${el.dataset.pc}"]`).value = p.prix_promo ?? ""; } };
-  $("#saveP").onclick = () => guard(async () => { if (PRODS.some(p => D.hasPrice(p.prix_promo) && p.prix_promo >= p.prix)) throw new Error(t("promoErr")); await D.saveProducts(PRODS); await reloadP(); toast(t("promoSaved")); });
+  $("#saveP").onclick = () => guard(async () => {
+    const badSz = PRODS.some(p => D.sizesOf(p).length && (p.sizes || []).some(z => z.promo !== null && z.promo !== undefined && z.promo !== "" && !(D.posNum(z.promo) && Number(z.promo) < Number(z.price))));
+    if (badSz || PRODS.some(p => !D.sizesOf(p).length && D.hasPrice(p.prix_promo) && p.prix_promo >= p.prix)) throw new Error(t("promoErr"));
+    await D.saveProducts(PRODS); await reloadP(); toast(t("promoSaved")); });
 }
 
 /* ---------- Parfums vedettes ---------- */

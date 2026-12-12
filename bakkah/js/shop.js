@@ -26,9 +26,14 @@ export function createShop({ S, cats, prods, lang }) {
   const CART_KEY = "bk_cart";
   try { state.cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { state.cart = []; }
   const byId = id => prods.find(p => p.id === id);
+  /* panier : une ligne d'un article à contenances reçoit une contenance valide (anciens paniers : la plus petite) ; sinon aucune */
+  const normCart = () => { state.cart = state.cart.filter(l => l && typeof l === "object").map(l => { const p = byId(l.id); if (!p) return l; const sl = sizes(p); return { ...l, s: sl.length ? (sl.find(x => x.ml === Number(l.s)) || sl[0]).ml : "" }; }); };
   const catById = id => cats.find(c => c.id === id);
   const visibleCats = cats.filter(c => c.visible !== false);
   const vlab = (p, v) => { const x = (p.variantes || []).find(y => y.label === v); return x ? D.tr(x, "label", lang) : v; };
+  const sizes = p => D.sizesOf(p);
+  const mlTxt = ml => ml + "\u00a0" + T("units.ml");
+  const sameLine = (l, id, v, s) => l.id === id && (l.v || "") === (v || "") && (Number(l.s) || 0) === (Number(s) || 0);
   const vtype = p => D.tr(p, "variante_label", lang);
   const genreLabel = g => GENRE_KEY[g] ? T("filters." + GENRE_KEY[g]) : "";
   const onRequest = () => T("product.priceNull");
@@ -90,9 +95,9 @@ export function createShop({ S, cats, prods, lang }) {
   function priceHTML(p) {
     const mp = D.minPrice(p);
     if (mp === null) return `<span class="po">${esc(onRequest())}</span>`;
-    const pr = D.priceOf(p), many = (p.variantes || []).length > 1 && (pr.now === null || mp < pr.now);
+    const pr = D.priceOf(p), szn = sizes(p).length > 1, many = szn || ((p.variantes || []).length > 1 && (pr.now === null || mp < pr.now));
     const shown = many || pr.now === null ? mp : pr.now;
-    return `${many || pr.now === null ? esc(T("product.from")) + " " : ""}${money(shown)}${pr.old && !many ? `<s>${money(pr.old)}</s>` : ""}${D.pct(p) ? `<span class="pct">-${D.pct(p)}%</span>` : ""}`;
+    return `${many || pr.now === null ? esc(T("product.from")) + " " : ""}${money(shown)}${pr.old && !many ? `<s>${money(pr.old)}</s>` : ""}${D.pct(p) && !szn ? `<span class="pct">-${D.pct(p)}%</span>` : ""}`;
   }
   function badgeText(p) {
     const b = D.tr(p, "badge", lang); if (b) return b;
@@ -127,7 +132,7 @@ export function createShop({ S, cats, prods, lang }) {
     $("#subf").innerHTML = sf.map(([g, l]) => `<button data-sub="${esc(g)}" aria-pressed="${g === state.sub}">${esc(l)}</button>`).join("");
     if (sf.length && state.sub) list = list.filter(p => subOf(c, p) === state.sub);
     $("#wall").innerHTML = list.map(p => {
-      const out = isOut(p), hasV = (p.variantes || []).length;
+      const out = isOut(p), hasV = (p.variantes || []).length || sizes(p).length;
       return `<article class="cell ${out ? "soldout" : ""}" data-id="${esc(p.id)}">
         <button class="niche" data-open="${esc(p.id)}" aria-label="${esc(nm(p))}">${nicheHTML(p)}</button>
         <div class="plaque"><h3>${esc(nm(p))}</h3>${p.marque ? `<div class="brand">${esc(p.marque)}</div>` : ""}<div class="price">${priceHTML(p)}</div>
@@ -150,15 +155,19 @@ export function createShop({ S, cats, prods, lang }) {
   function openProduct(id) {
     const p = byId(id); if (!p) return;
     let vsel = (p.variantes && p.variantes[0] && p.variantes[0].label) || "", qty = 1, ph = 0;
+    const szl = sizes(p); let ssel = szl.length ? szl[0].ml : "", sopen = false;
     const out = isOut(p);
     const body = $("#pBody");
+    const sizeOpt = (pr, ml) => mlTxt(ml) + (pr.now === null ? "" : " : " + money(pr.now));
     const draw = () => {
-      const pr = D.priceOf(p, vsel);
+      const pr = D.priceOf(p, vsel, ssel), pc = szl.length ? D.pct(p, ssel) : D.pct(p);
       const photos = p.photos || [];
       const main = photos[ph] ? `<img class="photo" src="${esc(photos[ph])}" alt="${esc(nm(p))}">` : `<img src="${esc(D.placeholder(p, cats))}" alt="${esc(nm(p))}">`;
       const bt = badgeText(p);
-      const facts = [p.marque && `${T("olfactive.brand")} : ${p.marque}`, p.contenance && `${T("olfactive.size")} : ${locSize(p.contenance)}`, p.concentration && locConc(p.concentration), genreLabel(p.genre) && `${T("olfactive.gender")} : ${genreLabel(p.genre)}`].filter(Boolean);
-      const priceBlock = pr.now === null ? `<span class="po">${esc(onRequest())}</span>` : `${money(pr.now)}${pr.old ? `<s>${money(pr.old)}</s>` : ""}${D.pct(p) ? `<span class="pct">-${D.pct(p)}%</span>` : ""}`;
+      const facts = [p.marque && `${T("olfactive.brand")} : ${p.marque}`, !szl.length && p.contenance && `${T("olfactive.size")} : ${locSize(p.contenance)}`, p.concentration && locConc(p.concentration), genreLabel(p.genre) && `${T("olfactive.gender")} : ${genreLabel(p.genre)}`].filter(Boolean);
+      const priceBlock = pr.now === null ? `<span class="po">${esc(onRequest())}</span>` : `${money(pr.now)}${pr.old ? `<s>${money(pr.old)}</s>` : ""}${pc ? `<span class="pct">-${pc}%</span>` : ""}`;
+      const sizeBlock = szl.length ? `<div class="vl">${esc(T("product.chooseSize"))}</div><div class="szsel"><button type="button" class="szbtn" data-szt aria-expanded="${sopen}" aria-controls="szlist"><span class="szcur" dir="auto">${esc(sizeOpt(D.priceOf(p, vsel, ssel), ssel))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div class="szlist" id="szlist" role="group" aria-label="${esc(T("product.chooseSize"))}" ${sopen ? "" : "hidden"}>${szl.map(z => `<button type="button" data-sz="${z.ml}" aria-pressed="${z.ml === ssel}"><span dir="auto">${esc(mlTxt(z.ml))}</span><span class="szp" dir="auto">${z.promo !== null ? `<s>${money(z.price)}</s> ` : ""}${money(z.promo !== null ? z.promo : z.price)}</span></button>`).join("")}</div></div>` : "";
       body.innerHTML = `<button class="x xx" data-close aria-label="${esc(T("buttons.close"))}">×</button>
         <div><div class="niche"><div class="niche-in">${bt ? `<span class="badge">${esc(bt)}</span>` : ""}${main}<span class="shelf"></span></div></div>
         ${photos.length > 1 ? `<div class="pm-thumbs">${photos.map((u, i) => `<button data-pi="${i}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>` : ""}</div>
@@ -166,6 +175,7 @@ export function createShop({ S, cats, prods, lang }) {
         ${facts.length ? `<p class="facts">${facts.map(esc).join(" · ")}</p>` : ""}
         <div class="price" style="margin:.6rem 0">${priceBlock}</div>
         <p class="d">${esc(D.tr(p, "description", lang))}</p>${notesHTML(p, vsel)}
+        ${sizeBlock}
         ${(p.variantes || []).length ? `<div class="vl">${esc(vtype(p))}</div><div class="vars">${p.variantes.map(v => `<button data-v="${esc(v.label)}" aria-pressed="${v.label === vsel}">${esc(D.tr(v, "label", lang))}</button>`).join("")}</div>` : ""}
         <div class="row"><div class="qty"><button data-q="-1" aria-label="-">−</button><span>${qty}</span><button data-q="1" aria-label="+">+</button></div>
         <button class="btn" data-addm ${out ? "disabled" : ""}>${esc(out ? T("product.outOfStock") : T("buttons.addToCart"))}</button></div></div>`;
@@ -174,35 +184,38 @@ export function createShop({ S, cats, prods, lang }) {
       const b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-close")) $("#pDlg").close();
       if (b.dataset.pi !== undefined) { ph = +b.dataset.pi; draw(); }
+      if (b.hasAttribute("data-szt")) { sopen = !sopen; draw(); const f = body.querySelector("[data-szt]"); if (f) f.focus(); }
+      if (b.dataset.sz) { ssel = Number(b.dataset.sz); sopen = false; draw(); const f = body.querySelector("[data-szt]"); if (f) f.focus(); }
       if (b.dataset.v) { vsel = b.dataset.v; draw(); }
       if (b.dataset.q) { qty = Math.max(1, Math.min(20, qty + +b.dataset.q)); draw(); }
-      if (b.hasAttribute("data-addm")) { addToCart(p.id, vsel, qty); $("#pDlg").close(); }
+      if (b.hasAttribute("data-addm")) { addToCart(p.id, vsel, qty, ssel); $("#pDlg").close(); }
     };
     draw(); $("#pDlg").showModal();
   }
 
   /* ----- panier ----- */
   const save = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch {} };
-  function addToCart(id, v, q) {
+  function addToCart(id, v, q, s) {
     const p = byId(id); if (!p) return;
-    const line = state.cart.find(l => l.id === id && l.v === v);
+    const sl = sizes(p); s = sl.length ? (sl.find(x => x.ml === Number(s)) || sl[0]).ml : "";
+    const line = state.cart.find(l => sameLine(l, id, v, s));
     const max = (p.stock !== null && p.stock !== undefined) ? p.stock : 99;
-    if (line) line.q = Math.min(max, line.q + q); else state.cart.push({ id, v: v || "", q: Math.min(max, q) });
+    if (line) line.q = Math.min(max, line.q + q); else state.cart.push({ id, v: v || "", s, q: Math.min(max, q) });
     save(); renderCart(); toast(T("buttons.added")); if (window.__sfx) window.__sfx.add();
   }
   function lines() { return state.cart.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p && l.p.dispo); }
   /* total : somme des prix connus ; "unknown" = au moins un article sans prix */
   function totals(ls) {
     let sum = 0, unknown = false;
-    ls.forEach(l => { const n = D.priceOf(l.p, l.v).now; if (n === null) unknown = true; else sum += n * l.q; });
+    ls.forEach(l => { const n = D.priceOf(l.p, l.v, l.s).now; if (n === null) unknown = true; else sum += n * l.q; });
     return { sum, unknown, text: unknown ? (sum > 0 ? `${money(sum)} + ${T("cart.totalToConfirm")}` : T("cart.totalToConfirm")) : money(sum) };
   }
   const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
   function orderText() {
     const ls = lines(), tot = totals(ls);
     const articles = ls.map(l => {
-      const n = D.priceOf(l.p, l.v).now;
-      return fill(T("whatsapp.lineTemplate"), { nom: nm(l.p) + (l.v ? " (" + vlab(l.p, l.v) + ")" : ""), quantite: l.q, prix: n === null ? T("cart.priceOnRequest") : money(n * l.q) });
+      const n = D.priceOf(l.p, l.v, l.s).now;
+      return fill(T("whatsapp.lineTemplate"), { nom: nm(l.p) + (l.v || l.s ? " (" + [l.v ? vlab(l.p, l.v) : "", l.s ? mlTxt(l.s) : ""].filter(Boolean).join(", ") + ")" : ""), quantite: l.q, prix: n === null ? T("cart.priceOnRequest") : money(n * l.q) });
     }).join("\n");
     const np = T("whatsapp.notProvided");
     const addr = [$("#cAddr").value.trim(), $("#cCity").value.trim()].filter(Boolean).join(", ");
@@ -215,7 +228,7 @@ export function createShop({ S, cats, prods, lang }) {
     const count = ls.reduce((s, l) => s + l.q, 0);
     const cc = $("#cartCount"); cc.textContent = count || ""; cc.dataset.n = count;
     const priceLine = (l, n) => n === null ? `<small class="po">${esc(T("cart.priceOnRequest"))}</small>` : `<small>${money(n)}</small>`;
-    body.innerHTML = ls.length ? ls.map((l, i) => { const n = D.priceOf(l.p, l.v).now; return `<div class="ci"><img src="${esc(D.photoOf(l.p, cats))}" alt=""><div><h4>${esc(nm(l.p))}</h4>${l.v ? `<small>${esc(vtype(l.p))} ${esc(vlab(l.p, l.v))}</small>` : ""}${priceLine(l, n)}
+    body.innerHTML = ls.length ? ls.map((l, i) => { const n = D.priceOf(l.p, l.v, l.s).now; return `<div class="ci"><img src="${esc(D.photoOf(l.p, cats))}" alt=""><div><h4>${esc(nm(l.p))}</h4>${l.v ? `<small>${esc(vtype(l.p))} ${esc(vlab(l.p, l.v))}</small>` : ""}${l.s ? `<small dir="auto">${esc(T("product.sizeUnit"))} : ${esc(mlTxt(l.s))}</small>` : ""}${priceLine(l, n)}
       <div class="qty"><button data-cq="-1" data-i="${i}" aria-label="-">−</button><span>${l.q}</span><button data-cq="1" data-i="${i}" aria-label="+">+</button></div></div>
       <div class="ci-end">${n === null ? "" : `<b>${money(n * l.q)}</b><br>`}<button class="rm" data-rm="${i}">${esc(T("buttons.remove"))}</button></div></div>`; }).join("") : `<div class="cart-empty"><p>${esc(T("cart.empty"))}</p><p class="hint">${esc(T("cart.emptyHint"))}</p></div>`;
     const o = orderText(); $("#cartTotal").textContent = o.tot.text;
@@ -238,7 +251,7 @@ export function createShop({ S, cats, prods, lang }) {
     $("#subf").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (!b) return; state.sub = b.dataset.sub; renderWall(); });
     $("#wall").addEventListener("click", e => {
       const a = e.target.closest("[data-add]"), o = e.target.closest("[data-open]");
-      if (a) { const p = byId(a.dataset.add); if (!p) return; if ((p.variantes || []).length) openProduct(p.id); else addToCart(p.id, "", 1); }
+      if (a) { const p = byId(a.dataset.add); if (!p) return; if ((p.variantes || []).length || sizes(p).length) openProduct(p.id); else addToCart(p.id, "", 1); }
       else if (o) openProduct(o.dataset.open);
     });
     $("#cartBtn").addEventListener("click", () => openCart(true));
@@ -247,8 +260,8 @@ export function createShop({ S, cats, prods, lang }) {
     document.addEventListener("keydown", e => { if (e.key === "Escape") openCart(false); });
     $("#cartBody").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return; const ls = lines();
-      if (b.dataset.cq) { const l = ls[+b.dataset.i], max = l.p.stock ?? 99; const real = state.cart.find(x => x.id === l.id && x.v === l.v); real.q = Math.max(1, Math.min(max, real.q + +b.dataset.cq)); }
-      if (b.dataset.rm) { const l = ls[+b.dataset.rm]; state.cart = state.cart.filter(x => !(x.id === l.id && x.v === l.v)); }
+      if (b.dataset.cq) { const l = ls[+b.dataset.i], max = l.p.stock ?? 99; const real = state.cart.find(x => sameLine(x, l.id, l.v, l.s)); real.q = Math.max(1, Math.min(max, real.q + +b.dataset.cq)); }
+      if (b.dataset.rm) { const l = ls[+b.dataset.rm]; state.cart = state.cart.filter(x => !sameLine(x, l.id, l.v, l.s)); }
       save(); renderCart();
     });
     ["cName", "cAddr", "cCity"].forEach(id => $("#" + id).addEventListener("input", renderCart));
@@ -278,7 +291,7 @@ export function createShop({ S, cats, prods, lang }) {
     $("#cart").setAttribute("data-lenis-prevent", "");
   }
 
-  function render() { applyTexts(); socials(); renderTabs(); renderWall(); renderFaq(); renderCart(); }
+  function render() { normCart(); applyTexts(); socials(); renderTabs(); renderWall(); renderFaq(); renderCart(); }
   bind(); render();
   return { render, openCart, toast, addToCart, T };
 }

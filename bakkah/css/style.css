@@ -325,6 +325,15 @@ html[dir=rtl] .pm .xx{right:auto;left:.8rem}
 .vars{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
 .vars button{height:2.6rem;padding:0 1rem;border-radius:99px;border:1px solid var(--line)}
 .vars button[aria-pressed=true]{background:var(--cream);color:#000;border-color:var(--cream)}
+.szsel{margin:.5rem 0 1rem;position:relative}
+.szbtn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:2.8rem;padding:.4rem 1rem;border-radius:.8rem;border:1px solid var(--gold);color:var(--cream);text-align:start}
+.szbtn svg{width:1.1rem;height:1.1rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s}
+.szbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.szlist{display:grid;gap:.35rem;margin-top:.4rem}
+.szlist[hidden]{display:none}
+.szlist button{display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-height:2.8rem;padding:.4rem 1rem;border-radius:.8rem;border:1px solid var(--line);text-align:start}
+.szlist button[aria-pressed=true]{background:var(--cream);color:#000;border-color:var(--cream)}
+.szp s{opacity:.6;margin-inline-end:.3rem}
 .vl{font:500 .68rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi)}
 .pm .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
 #legalDlg .lg{padding:2rem}
